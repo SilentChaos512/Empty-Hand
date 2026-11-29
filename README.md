@@ -1,12 +1,72 @@
 # Empty Hand
 
-Minecraft mod which adds a keybinding to free up both hands.
+A small Minecraft mod that adds a keybinding to free up both of your hands with a single key press, even when your inventory is full.
+
+Press the key and whatever you are holding in your main hand and off hand is tucked away into two hidden storage slots. Press it again to get your items back.
+
+## Features
+
+- **One key, both hands.** Press <kbd>`</kbd> (grave/backtick, by default) to move the items in your main hand and off hand into storage. Press it again to swap them back.
+- **Works with a full inventory.** Stored items don't need free inventory slots.
+- **HUD display.** Stored items are shown on screen next to the hotbar, so you always know what you have put away. The position can be changed in the config.
+- **Persistent.** Stored items are saved with your player, so they stay through logging out, restarting, respawning and changing dimensions.
+- **Fair on death.** When you die, stored items drop just like the rest of your inventory, unless the `keepInventory` game rule is on.
+- **Tutorial.** A couple of short chat messages explain the key the first time you play in a world. They can be turned off in the config.
+
+## Usage
+
+1. Hold anything in your main hand and/or off hand.
+2. Press the **Empty Hand** key (<kbd>`</kbd> by default). Both hands are now empty.
+3. Press the key again to swap the stored items back into your hands.
+
+The key works as a swap: if you picked something up while your hands were empty, pressing the key again puts that item into storage and gives you back what was stored.
+
+You can rebind the key under **Options → Controls → Key Binds**, in the **Inventory** category.
+
+## Configuration
+
+Client settings are in `config/emptyhand-client.toml`:
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `hud.anchor` | `BOTTOM_MIDDLE` | Screen position the HUD is placed relative to. One of `TOP_LEFT`, `TOP_MIDDLE`, `TOP_RIGHT`, `LEFT_MIDDLE`, `MIDDLE`, `RIGHT_MIDDLE`, `BOTTOM_LEFT`, `BOTTOM_MIDDLE`, `BOTTOM_RIGHT`. |
+| `hud.offset_x` | `124` | Horizontal offset from the anchor, in GUI pixels. |
+| `hud.offset_y` | `-19` | Vertical offset from the anchor, in GUI pixels. |
+| `tutorial.show_tutorial` | `true` | Show the tutorial messages in chat until the tutorial is completed. |
+
+## Requirements
+
+- Minecraft **1.21.1**
+- [NeoForge](https://neoforged.net/) **21.1** or newer
+
+The mod must be installed on **both the client and the server**.
+
+Older versions of the mod (Forge for 1.18.2 and earlier) are on the version branches of this repository and on CurseForge.
+
+## Building from source
+
+Building needs JDK 21 (Gradle will download one if it can't find it).
+
+```sh
+./gradlew build
+```
+
+The mod jar is written to `build/libs/`. To launch a development client, use `./gradlew runClient`.
 
 ## Links and Downloads
-- [CurseForge](https://minecraft.curseforge.com/projects/empty-hand) (downloads and more information)
+
+- [CurseForge](https://www.curseforge.com/minecraft/mc-mods/empty-hand) (downloads and more information)
+- [Modrinth](https://modrinth.com/mod/emptyhand) (pending moderator review as of 2026/11/29)
 - [GitHub repository](https://github.com/SilentChaos512/Empty-Hand) (source code)
 - [Issue Tracker on GitHub](https://github.com/SilentChaos512/Empty-Hand/issues) (bug reports and feature requests)
-- [Discord Server](https://discord.gg/gh84eWK) (easiest way to get quick questions answered)
+- [Discord Server](https://discord.gg/Adyk9zHnUn) (easiest way to get quick questions answered)
 
 ### Note on Downloads
-**I only upload builds to Minecraft CurseForge.** If you downloaded the mod from somewhere other than Curse/CurseForge or the Twitch launcher (or as part of a modpack in some cases), I cannot make any guarantees about the file or its contents, as it was uploaded without my permission.
+
+**I only upload builds to CurseForge and Modrinth.**
+If you downloaded the mod from somewhere other than CurseForge/Modrinth (or as part of a modpack in some cases),
+I cannot make any guarantees about the file or its contents, as it was uploaded without my permission.
+
+## License
+
+Empty Hand is released under the [MIT License](LICENSE).
