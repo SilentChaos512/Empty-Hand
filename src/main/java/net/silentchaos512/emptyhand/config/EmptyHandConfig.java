@@ -1,41 +1,23 @@
-/*
- * EmptyHand -- EmptyHand
- * Copyright (C) 2022 Skyler James
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Lesser General Public
- * License as published by the Free Software Foundation version 3
- * of the License.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Lesser General Public License for more details.
- *
- * You should have received a copy of the GNU Lesser General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
- */
-
 package net.silentchaos512.emptyhand.config;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import net.silentchaos512.emptyhand.client.HudAnchor;
 
 public class EmptyHandConfig {
 
-    private final ForgeConfigSpec.IntValue HUD_OFFSET_X;
+    private final ModConfigSpec.IntValue HUD_OFFSET_X;
     private int hudOffsetX;
 
-    private final ForgeConfigSpec.IntValue HUD_OFFSET_Y;
+    private final ModConfigSpec.IntValue HUD_OFFSET_Y;
     private int hudOffsetY;
 
-    private final ForgeConfigSpec.BooleanValue SHOW_TUTORIAL;
+    private final ModConfigSpec.BooleanValue SHOW_TUTORIAL;
     private boolean showTutorial;
 
-    private final ForgeConfigSpec.EnumValue<HudAnchor> HUD_ANCHOR;
+    private final ModConfigSpec.EnumValue<HudAnchor> HUD_ANCHOR;
     private HudAnchor hudAnchor;
 
-    public EmptyHandConfig(final ForgeConfigSpec.Builder builder) {
+    public EmptyHandConfig(final ModConfigSpec.Builder builder) {
         builder.push("hud");
         HUD_ANCHOR = builder.comment("Anchor position for HUD elements").defineEnum("anchor", HudAnchor.BOTTOM_MIDDLE);
         HUD_OFFSET_X = builder.comment("HUD position X offset").defineInRange("offset_x", 124, -4000, 4000);

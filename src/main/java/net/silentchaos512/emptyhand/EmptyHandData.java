@@ -1,121 +1,84 @@
-/*
- * EmptyHand -- EmptyHandData
- * Copyright (C) 2018 SilentChaos512
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Lesser General Public
- * License as published by the Free Software Foundation version 3
- * of the License.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Lesser General Public License for more details.
- *
- * You should have received a copy of the GNU Lesser General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
- */
-
 package net.silentchaos512.emptyhand;
 
-import net.minecraft.core.NonNullList;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.network.PacketDistributor;
-import net.silentchaos512.emptyhand.data.IStoredItems;
-import net.silentchaos512.emptyhand.data.StoredItemsCapability;
-import net.silentchaos512.emptyhand.network.EmptyHandNetwork;
-import net.silentchaos512.emptyhand.network.SSyncCapabilityPacket;
-import net.silentchaos512.emptyhand.network.SUpdateTutorialPacket;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.silentchaos512.emptyhand.data.StoredItems;
+import net.silentchaos512.emptyhand.network.SyncStoredItemsPayload;
+import net.silentchaos512.emptyhand.network.TutorialMessagePayload;
 
 public final class EmptyHandData {
 
     private EmptyHandData() {
     }
 
+    public static StoredItems get(Player player) {
+        return player.getData(EmptyHand.STORED_ITEMS);
+    }
 
     /**
      * Gets the stored item for the given hand, or {@link ItemStack#EMPTY} if nothing is stored.
      */
     public static ItemStack getStoredStack(Player player, InteractionHand hand) {
-        final IStoredItems storedItems = player.getCapability(EmptyHand.STORED_ITEMS).orElse(StoredItemsCapability.EMPTY);
-        return storedItems.getItem(hand);
+        return get(player).getItem(hand);
     }
 
     public static void processEmptyHandRequest(Player player) {
-        swapForHand(player, InteractionHand.MAIN_HAND);
-        swapForHand(player, InteractionHand.OFF_HAND);
+        final StoredItems data = get(player);
+        swapForHand(player, data, InteractionHand.MAIN_HAND);
+        swapForHand(player, data, InteractionHand.OFF_HAND);
 
-        setLockedSlot(player);
+        setLockedSlot(player, data);
 
-        if (player instanceof ServerPlayer) {
-            ServerPlayer playerMP = (ServerPlayer) player;
-            syncDataWithClient(playerMP);
-            incrementTutorialStage(playerMP);
-            sendTutorialMessage(playerMP);
+        if (player instanceof ServerPlayer serverPlayer) {
+            incrementTutorialStage(data);
+            syncDataWithClient(serverPlayer);
+            sendTutorialMessage(serverPlayer);
         }
     }
 
-    private static void setLockedSlot(Player player) {
-        player.getCapability(EmptyHand.STORED_ITEMS).ifPresent(c -> {
-            if (player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()) {
-                int slot = player.getInventory().selected;
-                c.setLockedSlot(slot);
-            } else {
-                c.clearLockedSlot();
-            }
-        });
+    private static void setLockedSlot(Player player, StoredItems data) {
+        if (player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()) {
+            data.setLockedSlot(player.getInventory().selected);
+        } else {
+            data.clearLockedSlot();
+        }
     }
 
     /**
      * Swaps the item in the player's given hand with the item in Empty Hand's "storage slot".
      */
-    private static void swapForHand(Player player, InteractionHand hand) {
-        player.getCapability(EmptyHand.STORED_ITEMS).ifPresent(c -> {
-            ItemStack current = player.getItemInHand(hand);
-            ItemStack previous = c.getItem(hand);
-            player.setItemInHand(hand, previous);
-            c.setItem(hand, current);
-        });
+    private static void swapForHand(Player player, StoredItems data, InteractionHand hand) {
+        ItemStack current = player.getItemInHand(hand);
+        ItemStack previous = data.getItem(hand);
+        player.setItemInHand(hand, previous);
+        data.setItem(hand, current);
     }
 
     /**
      * Sends a tutorial message to the player, if appropriate.
      */
     public static void sendTutorialMessage(ServerPlayer player) {
-        player.getCapability(EmptyHand.STORED_ITEMS).ifPresent(c -> {
-            int completedStage = c.getTutorialStage();
-            if (completedStage >= IStoredItems.TUTORIAL_STAGES) {
-                return;
-            }
-            int currentStage = completedStage + 1;
-            EmptyHandNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new SUpdateTutorialPacket(currentStage));
-        });
+        int completedStage = get(player).getTutorialStage();
+        if (completedStage >= StoredItems.TUTORIAL_STAGES) {
+            return;
+        }
+        PacketDistributor.sendToPlayer(player, new TutorialMessagePayload(completedStage + 1));
     }
 
     /**
      * Increment the tutorial stage, which determines which message will be shown, if any.
      */
-    private static void incrementTutorialStage(ServerPlayer player) {
-        player.getCapability(EmptyHand.STORED_ITEMS).ifPresent(c -> {
-            int completedStage = c.getTutorialStage();
-            if (completedStage < IStoredItems.TUTORIAL_STAGES) {
-                c.setTutorialStage(completedStage + 1);
-            }
-            // send capability to client player
-            EmptyHandNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new SSyncCapabilityPacket(c));
-        });
+    private static void incrementTutorialStage(StoredItems data) {
+        int completedStage = data.getTutorialStage();
+        if (completedStage < StoredItems.TUTORIAL_STAGES) {
+            data.setTutorialStage(completedStage + 1);
+        }
     }
 
     public static void syncDataWithClient(ServerPlayer player) {
-        player.getCapability(EmptyHand.STORED_ITEMS).ifPresent(c -> {
-            // send capability to client player
-            EmptyHandNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new SSyncCapabilityPacket(c));
-        });
+        PacketDistributor.sendToPlayer(player, new SyncStoredItemsPayload(get(player)));
     }
 }

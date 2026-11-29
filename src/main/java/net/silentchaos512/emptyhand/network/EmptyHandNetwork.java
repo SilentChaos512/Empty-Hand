@@ -1,40 +1,36 @@
-/*
- * EmptyHand -- EmptyHand
- * Copyright (C) 2022 Skyler James
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Lesser General Public
- * License as published by the Free Software Foundation version 3
- * of the License.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Lesser General Public License for more details.
- *
- * You should have received a copy of the GNU Lesser General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
- */
-
 package net.silentchaos512.emptyhand.network;
 
-import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.simple.SimpleChannel;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.silentchaos512.emptyhand.EmptyHand;
+import net.silentchaos512.emptyhand.client.EmptyHandClientEvents;
 
-import java.util.Optional;
-
+@EventBusSubscriber(modid = EmptyHand.MOD_ID)
 public final class EmptyHandNetwork {
 
-    private static final String PROTOCOL_VERSION = "1";
-    public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(new ResourceLocation(EmptyHand.MOD_ID, "channel"), () -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals);
+    private static final String PROTOCOL_VERSION = "2";
 
-    public static void register() {
-        int messageId = 0;
-        CHANNEL.registerMessage(messageId++, CEmptyHandRequestPacket.class, CEmptyHandRequestPacket::toBytes, CEmptyHandRequestPacket::fromBytes, CEmptyHandRequestPacket::handlePacket, Optional.of(NetworkDirection.PLAY_TO_SERVER));
-        CHANNEL.registerMessage(messageId++, SUpdateTutorialPacket.class, SUpdateTutorialPacket::toBytes, SUpdateTutorialPacket::fromBytes, SUpdateTutorialPacket::handlePacket, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CHANNEL.registerMessage(messageId++, SSyncCapabilityPacket.class, SSyncCapabilityPacket::toBytes, SSyncCapabilityPacket::fromBytes, SSyncCapabilityPacket::handlePacket, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    private EmptyHandNetwork() {
+    }
+
+    @SubscribeEvent
+    public static void register(final RegisterPayloadHandlersEvent event) {
+        final PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
+        registrar.playToServer(EmptyHandRequestPayload.TYPE, EmptyHandRequestPayload.STREAM_CODEC, EmptyHandRequestPayload::handle);
+        registrar.playToClient(TutorialMessagePayload.TYPE, TutorialMessagePayload.STREAM_CODEC, EmptyHandNetwork::handleTutorialMessage);
+        registrar.playToClient(SyncStoredItemsPayload.TYPE, SyncStoredItemsPayload.STREAM_CODEC, EmptyHandNetwork::handleSyncStoredItems);
+    }
+
+    // Client-bound handlers delegate to the client class; it is only loaded when one of these runs on the client.
+
+    private static void handleTutorialMessage(final TutorialMessagePayload payload, final IPayloadContext context) {
+        EmptyHandClientEvents.sendTutorialMessage(payload.index());
+    }
+
+    private static void handleSyncStoredItems(final SyncStoredItemsPayload payload, final IPayloadContext context) {
+        EmptyHandClientEvents.syncStoredItems(payload.items(), payload.lockedSlot(), payload.tutorialStage());
     }
 }
