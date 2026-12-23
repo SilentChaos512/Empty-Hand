@@ -2,6 +2,7 @@ package net.silentchaos512.emptyhand;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -16,6 +17,21 @@ public final class EmptyHandData {
 
     public static StoredItems get(Player player) {
         return player.getData(EmptyHand.STORED_ITEMS);
+    }
+
+    /**
+     * Checks whether an inventory slot must be kept empty because the item taken from it is stored by Empty Hand.
+     *
+     * @param inventorySlot An index into the player's {@link Inventory} (hotbar slots are 0-8, off hand is 40)
+     */
+    public static boolean isSlotLocked(Player player, int inventorySlot) {
+        final StoredItems data = get(player);
+        if (inventorySlot == Inventory.SLOT_OFFHAND) {
+            return EmptyHand.SERVER_CONFIG.lockOffHandSlot() && !data.getItem(InteractionHand.OFF_HAND).isEmpty();
+        }
+        return EmptyHand.SERVER_CONFIG.lockMainHandSlot()
+                && inventorySlot == data.getLockedSlot()
+                && !data.getItem(InteractionHand.MAIN_HAND).isEmpty();
     }
 
     /**

@@ -1,3 +1,8 @@
+## [1.2.0] - 2026-12-22
+### Added
+- Slot locking: while items are stored, the hotbar slot and off hand slot they came from are kept empty (item pickups, inventory screens, and the swap hands key) so the items can always be swapped back. Controlled by `slot_locking.lock_main_hand_slot` and `slot_locking.lock_off_hand_slot` in the new server config (`emptyhand-server.toml`), both enabled by default
+- Locked slots are marked with a translucent red X on the hotbar and in inventory screens. Can be turned off with `hud.show_locked_slots` in the client config
+
 ## [1.1.0] - 2026-11-29
 - Updated to Minecraft 1.21.1 (NeoForge)
 ### Fixed

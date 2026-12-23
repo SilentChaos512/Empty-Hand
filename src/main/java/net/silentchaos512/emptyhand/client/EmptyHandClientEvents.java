@@ -14,6 +14,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ContainerScreenEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
@@ -41,11 +42,17 @@ public final class EmptyHandClientEvents {
         @SubscribeEvent
         public static void onRegisterGuiLayers(final RegisterGuiLayersEvent event) {
             event.registerAbove(VanillaGuiLayers.HOTBAR, EmptyHand.id("stored_items"), EmptyHandClientEvents::renderStoredItems);
+            event.registerAbove(VanillaGuiLayers.HOTBAR, EmptyHand.id("locked_slots"), LockedSlotRenderer::renderHotbar);
         }
     }
 
     @EventBusSubscriber(modid = EmptyHand.MOD_ID, value = Dist.CLIENT)
     public static final class GameHandler {
+
+        @SubscribeEvent
+        public static void onRenderScreenForeground(final ContainerScreenEvent.Render.Foreground event) {
+            LockedSlotRenderer.renderScreen(event.getGuiGraphics(), event.getContainerScreen());
+        }
 
         @SubscribeEvent
         public static void onClientTick(final ClientTickEvent.Post event) {

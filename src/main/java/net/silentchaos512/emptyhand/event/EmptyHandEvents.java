@@ -1,6 +1,8 @@
 package net.silentchaos512.emptyhand.event;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.neoforged.bus.api.EventPriority;
@@ -8,6 +10,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingSwapItemsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.silentchaos512.emptyhand.EmptyHand;
 import net.silentchaos512.emptyhand.EmptyHandData;
@@ -23,15 +26,19 @@ public final class EmptyHandEvents {
 
         @SubscribeEvent
         public static void onLoadConfig(final ModConfigEvent.Loading event) {
-            if (event.getConfig().getModId().equals(EmptyHand.MOD_ID)) {
-                EmptyHand.CONFIG.bake();
-            }
+            bakeConfig(event);
         }
 
         @SubscribeEvent
         public static void onReloadConfig(final ModConfigEvent.Reloading event) {
-            if (event.getConfig().getModId().equals(EmptyHand.MOD_ID)) {
+            bakeConfig(event);
+        }
+
+        private static void bakeConfig(final ModConfigEvent event) {
+            if (event.getConfig().getSpec() == EmptyHand.CONFIG_SPEC) {
                 EmptyHand.CONFIG.bake();
+            } else if (event.getConfig().getSpec() == EmptyHand.SERVER_CONFIG_SPEC) {
+                EmptyHand.SERVER_CONFIG.bake();
             }
         }
     }
@@ -80,6 +87,20 @@ public final class EmptyHandEvents {
                 }
                 // sync data
                 EmptyHandData.syncDataWithClient(player);
+            }
+        }
+
+        @SubscribeEvent
+        public static void onSwapHands(final LivingSwapItemsEvent.Hands event) {
+            if (event.getEntity() instanceof Player player) {
+                // an item would land in a locked off hand slot, or in the locked main hand slot
+                final boolean intoOffHand = !event.getItemSwappedToOffHand().isEmpty()
+                        && EmptyHandData.isSlotLocked(player, Inventory.SLOT_OFFHAND);
+                final boolean intoMainHand = !event.getItemSwappedToMainHand().isEmpty()
+                        && EmptyHandData.isSlotLocked(player, player.getInventory().selected);
+                if (intoOffHand || intoMainHand) {
+                    event.setCanceled(true);
+                }
             }
         }
     }
