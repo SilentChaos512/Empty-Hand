@@ -1,0 +1,44 @@
+# Publishes this branch's mod to CurseForge and the GitHub release.
+# The steps are in publish-reusable.yml; this file only says what is specific to this branch.
+#
+# Normal use: create a GitHub release with the tag v<minecraft_version>-<mod_version>
+# (e.g. v26.4-1.2.0). This builds the jar and uploads it to both places.
+#
+# Every push to master and every pull request into it builds the jar, without publishing.
+#
+# Manual use (Actions tab -> Publish -> Run workflow): builds the jar and saves it as a
+# workflow artifact. Tick "publish" to also upload it to CurseForge.
+#
+# Other branches need their own copy of this file that calls
+# SilentChaos512/Empty-Hand/.github/workflows/publish-reusable.yml@master instead.
+
+name: Publish
+
+on:
+  release:
+    types: [published]
+  # Build check: build without publishing.
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Upload to CurseForge (otherwise only build)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write  # attach the jar to the GitHub release
+
+jobs:
+  publish:
+    uses: ./.github/workflows/publish-reusable.yml
+    secrets: inherit
+    with:
+      publish: ${{ github.event_name == 'release' || inputs.publish == true }}
+      java-version: '25'
+      game-versions: |
+        26.4
+        26.4.1
