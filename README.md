@@ -19,7 +19,7 @@ Press the key and whatever you are holding in your main hand and off hand is tuc
 2. Press the **Empty Hand** key (<kbd>`</kbd> by default). Both hands are now empty.
 3. Press the key again to swap the stored items back into your hands.
 
-While items are stored, the slots they came from stay empty: picked-up items go elsewhere in your inventory, and you can't place anything there from an inventory screen or with the swap hands key. This can be turned off in the server config (see below).
+While items are stored, the slots they came from stay empty: picked-up items go elsewhere in your inventory, and you can't place anything there from an inventory screen or with the swap hands key. Locked slots are marked with a red X. Slot locking can be turned off in the server config (see below).
 
 The key works as a swap: if you're holding something when you press it (for example after switching to another hotbar slot), that item goes into storage and you get back what was stored.
 
@@ -34,6 +34,7 @@ Client settings are in `config/emptyhand-client.toml`:
 | `hud.anchor` | `BOTTOM_MIDDLE` | Screen position the HUD is placed relative to. One of `TOP_LEFT`, `TOP_MIDDLE`, `TOP_RIGHT`, `LEFT_MIDDLE`, `MIDDLE`, `RIGHT_MIDDLE`, `BOTTOM_LEFT`, `BOTTOM_MIDDLE`, `BOTTOM_RIGHT`. |
 | `hud.offset_x` | `124` | Horizontal offset from the anchor, in GUI pixels. |
 | `hud.offset_y` | `-19` | Vertical offset from the anchor, in GUI pixels. |
+| `hud.show_locked_slots` | `true` | Mark locked slots with a red X on the hotbar and in inventory screens. |
 | `tutorial.show_tutorial` | `true` | Show the tutorial messages in chat until the tutorial is completed. |
 
 Gameplay settings are in `config/emptyhand-synced.toml`. They are set by the server and sent to players when they join:

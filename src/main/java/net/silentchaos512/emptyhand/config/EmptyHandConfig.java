@@ -11,6 +11,9 @@ public class EmptyHandConfig {
     private final ModConfigSpec.IntValue HUD_OFFSET_Y;
     private int hudOffsetY;
 
+    private final ModConfigSpec.BooleanValue SHOW_LOCKED_SLOTS;
+    private boolean showLockedSlots;
+
     private final ModConfigSpec.BooleanValue SHOW_TUTORIAL;
     private boolean showTutorial;
 
@@ -22,6 +25,7 @@ public class EmptyHandConfig {
         HUD_ANCHOR = builder.comment("Anchor position for HUD elements").defineEnum("anchor", HudAnchor.BOTTOM_MIDDLE);
         HUD_OFFSET_X = builder.comment("HUD position X offset").defineInRange("offset_x", 124, -4000, 4000);
         HUD_OFFSET_Y = builder.comment("HUD position Y offset").defineInRange("offset_y", -19, -4000, 4000);
+        SHOW_LOCKED_SLOTS = builder.comment("Mark locked slots with a red X on the hotbar and in inventory screens").define("show_locked_slots", true);
         builder.pop();
         builder.push("tutorial");
         SHOW_TUTORIAL = builder.comment("Show the tutorial messages in chat for new worlds until the tutorial is completed.").define("show_tutorial", true);
@@ -39,6 +43,7 @@ public class EmptyHandConfig {
         hudAnchor = HUD_ANCHOR.get();
         hudOffsetX = HUD_OFFSET_X.get();
         hudOffsetY = HUD_OFFSET_Y.get();
+        showLockedSlots = SHOW_LOCKED_SLOTS.get();
         // tutorial
         showTutorial = SHOW_TUTORIAL.get();
     }
@@ -49,6 +54,10 @@ public class EmptyHandConfig {
 
     public int getHudOffsetY() {
         return hudOffsetY;
+    }
+
+    public boolean showLockedSlots() {
+        return showLockedSlots;
     }
 
     public boolean showTutorial() {

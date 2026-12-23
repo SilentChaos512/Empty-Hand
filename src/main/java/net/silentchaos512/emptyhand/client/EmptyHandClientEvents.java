@@ -3,6 +3,7 @@ package net.silentchaos512.emptyhand.client;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -14,6 +15,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.silentchaos512.emptyhand.EmptyHand;
@@ -39,11 +41,19 @@ public final class EmptyHandClientEvents {
         @SubscribeEvent
         public static void onRegisterHudLayers(final RegisterHudLayersEvent event) {
             event.registerAbove(VanillaHudLayers.HOTBAR, EmptyHand.id("stored_items"), EmptyHandClientEvents::renderStoredItems);
+            event.registerAbove(VanillaHudLayers.HOTBAR, EmptyHand.id("locked_slots"), LockedSlotRenderer::renderHotbar);
         }
     }
 
     @EventBusSubscriber(modid = EmptyHand.MOD_ID, value = Dist.CLIENT)
     public static final class GameHandler {
+
+        @SubscribeEvent
+        public static void onRenderScreenForeground(final ScreenEvent.Render.Foreground event) {
+            if (event.getScreen() instanceof AbstractContainerScreen<?> screen) {
+                LockedSlotRenderer.renderScreen(event.getGuiGraphics(), screen);
+            }
+        }
 
         @SubscribeEvent
         public static void onClientTick(final ClientTickEvent.Post event) {
