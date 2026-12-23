@@ -1,23 +1,21 @@
 package net.silentchaos512.emptyhand.client;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.util.Tuple;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.silentchaos512.emptyhand.EmptyHand;
 import net.silentchaos512.emptyhand.EmptyHandData;
 import net.silentchaos512.emptyhand.data.StoredItems;
@@ -39,8 +37,8 @@ public final class EmptyHandClientEvents {
         }
 
         @SubscribeEvent
-        public static void onRegisterGuiLayers(final RegisterGuiLayersEvent event) {
-            event.registerAbove(VanillaGuiLayers.HOTBAR, EmptyHand.id("stored_items"), EmptyHandClientEvents::renderStoredItems);
+        public static void onRegisterHudLayers(final RegisterHudLayersEvent event) {
+            event.registerAbove(VanillaHudLayers.HOTBAR, EmptyHand.id("stored_items"), EmptyHandClientEvents::renderStoredItems);
         }
     }
 
@@ -53,16 +51,16 @@ public final class EmptyHandClientEvents {
             while (KeyTracker.EMPTY_HAND.get().consumeClick()) {
                 if (player != null) {
                     EmptyHandData.processEmptyHandRequest(player);
-                    PacketDistributor.sendToServer(EmptyHandRequestPayload.INSTANCE);
+                    ClientPacketDistributor.sendToServer(EmptyHandRequestPayload.INSTANCE);
                 }
             }
         }
     }
 
-    private static void renderStoredItems(final GuiGraphics graphics, final DeltaTracker deltaTracker) {
+    private static void renderStoredItems(final GuiGraphicsExtractor graphics) {
         final Minecraft mc = Minecraft.getInstance();
         final LocalPlayer player = mc.player;
-        if (player == null || mc.options.hideGui || player.isSpectator()) {
+        if (player == null || mc.gui.hud.isHidden() || player.isSpectator()) {
             return;
         }
         // determine the items to render
@@ -74,17 +72,17 @@ public final class EmptyHandClientEvents {
             return;
         }
         // determine render position
-        final Tuple<Integer, Integer> offset = EmptyHand.CONFIG.getHudAnchor().getWithOffset(graphics.guiWidth(), graphics.guiHeight(), EmptyHand.CONFIG.getHudOffsetX(), EmptyHand.CONFIG.getHudOffsetY());
-        final int renderX = offset.getA();
-        final int renderY = offset.getB();
+        final HudAnchor.Position offset = EmptyHand.CONFIG.getHudAnchor().getWithOffset(graphics.guiWidth(), graphics.guiHeight(), EmptyHand.CONFIG.getHudOffsetX(), EmptyHand.CONFIG.getHudOffsetY());
+        final int renderX = offset.x();
+        final int renderY = offset.y();
         // render the items
         renderItem(graphics, mc, mainhand, renderX - 8, renderY);
         renderItem(graphics, mc, offhand, renderX + 8, renderY);
     }
 
-    private static void renderItem(final GuiGraphics graphics, final Minecraft mc, final ItemStack stack, final int x, final int y) {
-        graphics.renderItem(stack, x, y);
-        graphics.renderItemDecorations(mc.font, stack, x, y);
+    private static void renderItem(final GuiGraphicsExtractor graphics, final Minecraft mc, final ItemStack stack, final int x, final int y) {
+        graphics.item(stack, x, y);
+        graphics.itemDecorations(mc.font, stack, x, y);
     }
 
     public static void sendTutorialMessage(int index) {
@@ -100,7 +98,7 @@ public final class EmptyHandClientEvents {
                 .append(" ")
                 .append(Component.translatable("misc.emptyhand.tutorial" + index, KeyTracker.EMPTY_HAND.get().getTranslatedKeyMessage()).withStyle(ChatFormatting.WHITE));
         // send message to player
-        player.displayClientMessage(message, false);
+        player.sendSystemMessage(message);
     }
 
     public static void syncStoredItems(final List<ItemStack> items, final int lockedSlot, final int tutorialStage) {

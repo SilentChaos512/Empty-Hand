@@ -1,3 +1,9 @@
+## [1.2.0] - 2026-12-13
+- Updated to Minecraft 26.4 (NeoForge 26.4.0.31-beta)
+- Switched the build to ModDevGradle
+### Added
+- Slot locking: while items are stored, the hotbar slot and off hand slot they came from are kept empty (item pickups, inventory screens, and the swap hands key) so the items can always be swapped back. Controlled by `slot_locking.lock_main_hand_slot` and `slot_locking.lock_off_hand_slot` in the new server-synced config (`emptyhand-synced.toml`), both enabled by default
+
 ## [1.1.0] - 2026-11-29
 - Updated to Minecraft 1.21.1 (NeoForge)
 ### Fixed

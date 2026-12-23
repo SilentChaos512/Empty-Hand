@@ -2,7 +2,6 @@ package net.silentchaos512.emptyhand.client;
 
 import com.google.common.collect.ImmutableMap;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.util.Tuple;
 
 import java.util.Arrays;
 import java.util.Map;
@@ -10,15 +9,15 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public enum HudAnchor implements StringRepresentable {
-    TOP_LEFT("top_left", (w, h, x, y) -> new Tuple<>(x, y)),
-    TOP_MIDDLE("top_middle", (w, h, x, y) -> new Tuple<>((w / 2) + x, y)),
-    TOP_RIGHT("top_right", (w, h, x, y) -> new Tuple<>(w + x, y)),
-    LEFT_MIDDLE("middle_left", (w, h, x, y) -> new Tuple<>(x, (h / 2) + y)),
-    MIDDLE("middle", (w, h, x, y) -> new Tuple<>((w / 2) + x, (h / 2) + y)),
-    RIGHT_MIDDLE("middle_right", (w, h, x, y) -> new Tuple<>(w + x, (h / 2) + y)),
-    BOTTOM_LEFT("bottom_left", (w, h, x, y) -> new Tuple<>(x, h + y)),
-    BOTTOM_MIDDLE("bottom_middle", (w, h, x, y) -> new Tuple<>((w / 2) + x, h + y)),
-    BOTTOM_RIGHT("bottom_right", (w, h, x, y) -> new Tuple<>(w + x, h + y));
+    TOP_LEFT("top_left", (w, h, x, y) -> new Position(x, y)),
+    TOP_MIDDLE("top_middle", (w, h, x, y) -> new Position((w / 2) + x, y)),
+    TOP_RIGHT("top_right", (w, h, x, y) -> new Position(w + x, y)),
+    LEFT_MIDDLE("middle_left", (w, h, x, y) -> new Position(x, (h / 2) + y)),
+    MIDDLE("middle", (w, h, x, y) -> new Position((w / 2) + x, (h / 2) + y)),
+    RIGHT_MIDDLE("middle_right", (w, h, x, y) -> new Position(w + x, (h / 2) + y)),
+    BOTTOM_LEFT("bottom_left", (w, h, x, y) -> new Position(x, h + y)),
+    BOTTOM_MIDDLE("bottom_middle", (w, h, x, y) -> new Position((w / 2) + x, h + y)),
+    BOTTOM_RIGHT("bottom_right", (w, h, x, y) -> new Position(w + x, h + y));
 
     private static final Map<String, HudAnchor> ID_MAP = ImmutableMap.copyOf(Arrays.stream(values())
             .collect(Collectors.<HudAnchor, String, HudAnchor>toMap(HudAnchor::getSerializedName, Function.identity())));
@@ -35,7 +34,7 @@ public enum HudAnchor implements StringRepresentable {
         return ID_MAP.getOrDefault(name, TOP_LEFT);
     }
 
-    public Tuple<Integer, Integer> getWithOffset(final int screenWidth, final int screenHeight, final int offsetX, final int offsetY) {
+    public Position getWithOffset(final int screenWidth, final int screenHeight, final int offsetX, final int offsetY) {
         return function.apply(screenWidth, screenHeight, offsetX, offsetY);
     }
 
@@ -44,8 +43,11 @@ public enum HudAnchor implements StringRepresentable {
         return name;
     }
 
+    public record Position(int x, int y) {
+    }
+
     @FunctionalInterface
     public static interface IWithOffset {
-        public Tuple<Integer, Integer> apply(final int screenWidth, final int screenHeight, final int offsetX, final int offsetY);
+        public Position apply(final int screenWidth, final int screenHeight, final int offsetX, final int offsetY);
     }
 }

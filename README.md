@@ -19,7 +19,9 @@ Press the key and whatever you are holding in your main hand and off hand is tuc
 2. Press the **Empty Hand** key (<kbd>`</kbd> by default). Both hands are now empty.
 3. Press the key again to swap the stored items back into your hands.
 
-The key works as a swap: if you picked something up while your hands were empty, pressing the key again puts that item into storage and gives you back what was stored.
+While items are stored, the slots they came from stay empty: picked-up items go elsewhere in your inventory, and you can't place anything there from an inventory screen or with the swap hands key. This can be turned off in the server config (see below).
+
+The key works as a swap: if you're holding something when you press it (for example after switching to another hotbar slot), that item goes into storage and you get back what was stored.
 
 You can rebind the key under **Options → Controls → Key Binds**, in the **Inventory** category.
 
@@ -34,18 +36,25 @@ Client settings are in `config/emptyhand-client.toml`:
 | `hud.offset_y` | `-19` | Vertical offset from the anchor, in GUI pixels. |
 | `tutorial.show_tutorial` | `true` | Show the tutorial messages in chat until the tutorial is completed. |
 
+Gameplay settings are in `config/emptyhand-synced.toml`. They are set by the server and sent to players when they join:
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `slot_locking.lock_main_hand_slot` | `true` | While a main hand item is stored, keep the hotbar slot it came from empty. |
+| `slot_locking.lock_off_hand_slot` | `true` | While an off hand item is stored, keep the off hand slot empty. |
+
 ## Requirements
 
-- Minecraft **1.21.1**
-- [NeoForge](https://neoforged.net/) **21.1** or newer
+- Minecraft **26.4**
+- [NeoForge](https://neoforged.net/) **26.4.0.31-beta** or newer
 
 The mod must be installed on **both the client and the server**.
 
-Older versions of the mod (Forge for 1.18.2 and earlier) are on the version branches of this repository and on CurseForge.
+Older versions of the mod (NeoForge for 1.21.1, Forge for 1.18.2 and earlier) are on the version branches of this repository and on CurseForge.
 
 ## Building from source
 
-Building needs JDK 21 (Gradle will download one if it can't find it).
+Gradle itself needs JDK 17 or newer to run; the mod is compiled with JDK 25 (Gradle will download one if it can't find it).
 
 ```sh
 ./gradlew build

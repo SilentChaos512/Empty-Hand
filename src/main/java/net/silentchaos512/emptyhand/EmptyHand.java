@@ -1,6 +1,6 @@
 package net.silentchaos512.emptyhand;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -10,6 +10,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.silentchaos512.emptyhand.config.EmptyHandConfig;
+import net.silentchaos512.emptyhand.config.EmptyHandSyncedConfig;
 import net.silentchaos512.emptyhand.data.StoredItems;
 
 import java.util.function.Supplier;
@@ -19,13 +20,18 @@ public class EmptyHand {
 
     public static final String MOD_ID = "emptyhand";
 
-    // create config
+    // create client config
     private static final ModConfigSpec.Builder CONFIG_BUILDER = new ModConfigSpec.Builder();
     public static final EmptyHandConfig CONFIG = new EmptyHandConfig(CONFIG_BUILDER);
-    private static final ModConfigSpec CONFIG_SPEC = CONFIG_BUILDER.build();
+    public static final ModConfigSpec CONFIG_SPEC = CONFIG_BUILDER.build();
+
+    // create gameplay config (set by the server, synced to clients)
+    private static final ModConfigSpec.Builder SYNCED_CONFIG_BUILDER = new ModConfigSpec.Builder();
+    public static final EmptyHandSyncedConfig SYNCED_CONFIG = new EmptyHandSyncedConfig(SYNCED_CONFIG_BUILDER);
+    public static final ModConfigSpec SYNCED_CONFIG_SPEC = SYNCED_CONFIG_BUILDER.build();
 
     // create data attachment (replaces the old Forge capability)
-    private static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, MOD_ID);
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MOD_ID);
 
     public static final Supplier<AttachmentType<StoredItems>> STORED_ITEMS = ATTACHMENT_TYPES.register("stored_items",
             () -> AttachmentType.serializable(StoredItems::new).copyOnDeath().build());
@@ -33,11 +39,12 @@ public class EmptyHand {
     public EmptyHand(IEventBus modEventBus, ModContainer modContainer) {
         // register config
         modContainer.registerConfig(ModConfig.Type.CLIENT, CONFIG_SPEC);
+        modContainer.registerConfig(ModConfig.Type.SYNCED, SYNCED_CONFIG_SPEC);
         // register data attachments
         ATTACHMENT_TYPES.register(modEventBus);
     }
 
-    public static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 }

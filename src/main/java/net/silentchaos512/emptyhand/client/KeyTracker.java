@@ -13,7 +13,7 @@ public final class KeyTracker {
             KEY_EMPTY_HAND,
             KeyConflictContext.IN_GAME,
             InputConstants.getKey("key.keyboard.grave.accent"),
-            KeyMapping.CATEGORY_INVENTORY
+            KeyMapping.Category.INVENTORY
     ));
 
     private KeyTracker() {

@@ -1,27 +1,23 @@
 package net.silentchaos512.emptyhand.data;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.world.Container;
+import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.common.util.INBTSerializable;
-import org.jetbrains.annotations.UnknownNullability;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.common.util.ValueIOSerializable;
 
 /**
  * Per-player data attachment holding the items stored by Empty Hand.
  */
-public class StoredItems implements INBTSerializable<CompoundTag> {
+public class StoredItems implements ValueIOSerializable {
 
     public static final int SIZE = 2;
     public static final int TUTORIAL_STAGES = 2;
 
-    private static final String KEY_INVENTORY = "Items";
-    private static final String KEY_SLOT = "Slot";
     private static final String KEY_LOCKED_SLOT = "LockedSlot";
     private static final String KEY_TUTORIAL_STAGE = "Tutorial";
 
@@ -79,37 +75,20 @@ public class StoredItems implements INBTSerializable<CompoundTag> {
     }
 
     @Override
-    public @UnknownNullability CompoundTag serializeNBT(HolderLookup.Provider provider) {
-        CompoundTag tag = new CompoundTag();
-        ListTag listNBT = new ListTag();
-        // write inventory slots to NBT
-        for (int i = 0; i < inventory.getContainerSize(); i++) {
-            ItemStack stack = inventory.getItem(i);
-            if (!stack.isEmpty()) {
-                CompoundTag slotNBT = new CompoundTag();
-                slotNBT.putByte(KEY_SLOT, (byte) i);
-                listNBT.add(stack.save(provider, slotNBT));
-            }
-        }
-        tag.put(KEY_INVENTORY, listNBT);
-        tag.putInt(KEY_TUTORIAL_STAGE, tutorialStage);
-        tag.putInt(KEY_LOCKED_SLOT, lockedSlot);
-        return tag;
+    public void serialize(ValueOutput output) {
+        ContainerHelper.saveAllItems(output, toList());
+        output.putInt(KEY_TUTORIAL_STAGE, tutorialStage);
+        output.putInt(KEY_LOCKED_SLOT, lockedSlot);
     }
 
     @Override
-    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
-        inventory.clearContent();
-        final ListTag list = tag.getList(KEY_INVENTORY, Tag.TAG_COMPOUND);
-        // read inventory slots from NBT
-        for (int i = 0; i < list.size(); i++) {
-            CompoundTag slotNBT = list.getCompound(i);
-            int slotNum = slotNBT.getByte(KEY_SLOT) & 0xFF;
-            if (slotNum < inventory.getContainerSize()) {
-                inventory.setItem(slotNum, ItemStack.parseOptional(provider, slotNBT));
-            }
+    public void deserialize(ValueInput input) {
+        final NonNullList<ItemStack> items = NonNullList.withSize(inventory.getContainerSize(), ItemStack.EMPTY);
+        ContainerHelper.loadAllItems(input, items);
+        for (int i = 0; i < items.size(); i++) {
+            inventory.setItem(i, items.get(i));
         }
-        tutorialStage = tag.getInt(KEY_TUTORIAL_STAGE);
-        lockedSlot = tag.getInt(KEY_LOCKED_SLOT);
+        tutorialStage = input.getIntOr(KEY_TUTORIAL_STAGE, 0);
+        lockedSlot = input.getIntOr(KEY_LOCKED_SLOT, -1);
     }
 }
